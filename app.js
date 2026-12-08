@@ -17,12 +17,19 @@
   const WOCHENTAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 
   /* ---------- Buggy-Grafik (eigene Zeichnung, Seitenansicht) ---------- */
+  // Lackierungen angelehnt an die echten Modelle im Verein
+  //   body = Karosserie, stripe = unterer Streifen, accent = Schwung-Dekor, accent2 = zweites Dekor,
+  //   rim = Felgen, wing = Flügel, wingAccent = Flügel-Grafik, glass = Fenster
   const LIVERY = {
-    club:   { body: '#eeebe2', stripe: '#80d040', rim: '#80d040', wing: '#80d040' },
-    xray:   { body: '#80d040', stripe: '#0c0c0c', rim: '#eeebe2', wing: '#eeebe2' },
-    sworkz: { body: '#eeebe2', stripe: '#d8262c', rim: '#0c0c0c', wing: '#0c0c0c' },
-    kyosho: { body: '#c98a4b', stripe: '#0c0c0c', rim: '#eeebe2', wing: '#eeebe2' },
-    arrma:  { body: '#5fa8e0', stripe: '#0c0c0c', rim: '#eeebe2', wing: '#eeebe2' },
+    club:   { body: '#eeebe2', stripe: '#80d040', accent: '#80d040', accent2: '#0c0c0c', rim: '#80d040', wing: '#80d040', wingAccent: '#0c0c0c', glass: '#132228' },
+    // XRAY XB8E'26: silbergrau/graphit, cyan-blaue Grafik, schwarzer Flügel mit Blau, weiße Felgen
+    xray:   { body: '#aeb6bd', stripe: '#1b1d20', accent: '#1fa3e0', accent2: '#2b2f35', rim: '#f1f1f1', wing: '#1b1d20', wingAccent: '#1fa3e0', glass: '#1b1d20' },
+    // SWORKz S35-5e: weiß mit Rot und Schwarz, schwarzer Flügel, weiße Felgen
+    sworkz: { body: '#f4f4f2', stripe: '#141414', accent: '#d8262c', accent2: '#141414', rim: '#f2f2f2', wing: '#141414', wingAccent: '#d8262c', glass: '#141414' },
+    // Kyosho Inferno MP10e: weiß/blau mit Rot, schwarzer Flügel, weiße Felgen
+    kyosho: { body: '#f2f2f2', stripe: '#1d4fbf', accent: '#2a62d8', accent2: '#d8263a', rim: '#f2f2f2', wing: '#141414', wingAccent: '#eeeeee', glass: '#1b2a4a' },
+    // ARRMA TYPHON 6S TLR Tuned: rot unten, blau oben, weißer Schwung, schwarze Felgen
+    arrma:  { body: '#d3262e', stripe: '#151515', accent: '#ffffff', accent2: '#1f3fae', rim: '#1a1a1a', wing: '#151515', wingAccent: '#ffffff', glass: '#141a2e' },
   };
 
   function wheelSVG(x, y) {
@@ -47,7 +54,7 @@
     const l = LIVERY[kind] || LIVERY.club;
     const a11y = label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"';
     return `<svg class="buggy" viewBox="0 0 320 150" ${a11y} focusable="false"
-      style="--body:${l.body};--stripe:${l.stripe};--rim:${l.rim};--wing:${l.wing}">
+      style="--body:${l.body};--stripe:${l.stripe};--rim:${l.rim};--wing:${l.wing};--accent:${l.accent};--accent2:${l.accent2};--wingAccent:${l.wingAccent};--glass:${l.glass}">
       <rect x="58" y="111" width="214" height="6" rx="3" fill="#80868c"/>
       <g stroke="#2e2e2e" stroke-width="6" stroke-linecap="round">
         <line x1="104" y1="114" x2="86" y2="111"/><line x1="228" y1="114" x2="250" y2="111"/>
@@ -62,12 +69,18 @@
         <path d="M54 104 L58 90 Q66 80 98 77 L130 72 Q146 52 176 50 Q204 50 220 66 L252 73 Q284 80 304 93 Q309 99 300 104 Z" fill="var(--body)"/>
         <path d="M72 80 L60 66 L84 64 L104 76 Z" fill="var(--body)"/>
         <path d="M62 94 L300 98 L299 103 L59 100 Z" fill="var(--stripe)"/>
-        <path d="M150 68 Q154 58 176 55 Q198 54 210 67 Z" fill="#132228"/>
+        <!-- Dekor wie bei den echten Karosserien: großer Schwung + zweite Farbe -->
+        <path d="M66 90 Q120 74 196 72 Q246 72 292 90 L290 94 Q236 82 192 84 Q130 86 64 96 Z" fill="var(--accent)"/>
+        <path d="M100 80 Q140 66 186 64 L214 66 Q176 70 140 78 Q118 84 98 88 Z" fill="var(--accent2)"/>
+        <path d="M222 72 L262 78 L286 88 L268 88 L236 80 Z" fill="var(--accent2)" opacity=".85"/>
+        <path d="M150 68 Q154 58 176 55 Q198 54 210 67 Z" fill="var(--glass)"/>
         <path d="M158 64 Q162 59 176 58 L170 63 Z" fill="#ffffff" opacity=".35"/>
         <circle cx="172" cy="85" r="9.5" fill="#fff" stroke="#000" stroke-width="1.5"/>
         <text x="172" y="89.4" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="13" font-weight="800" font-style="italic" fill="#000">8</text>
-        <path d="M18 15 L100 23 L100 31 L20 24 Z" fill="var(--wing)"/>
-        <path d="M12 5 L30 7 L31 38 L13 34 Z" fill="var(--wing)" opacity=".8"/>
+        <path d="M18 15 L100 23 L100 31 L20 24 Z" fill="var(--wing)" stroke="#7d848c" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M34 19 Q60 18 92 25 L92 28 Q62 22 36 22 Z" fill="var(--wingAccent)"/>
+        <path d="M12 5 L30 7 L31 38 L13 34 Z" fill="var(--wing)" stroke="#7d848c" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M15 14 L28 15 L28.5 26 L15.5 24 Z" fill="var(--wingAccent)" opacity=".9"/>
         <path d="M288 101 L315 97 L316 104 L290 108 Z" fill="#2e2e2e"/>
       </g>
       ${wheelSVG(86, 111)}${wheelSVG(250, 111)}
