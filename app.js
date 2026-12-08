@@ -139,7 +139,7 @@
       const ease = park ? (t) => 1 - Math.pow(1 - t, 2.4) : (t) => t;
       const wheels = $$('.buggy__wheel', car);
       const puffBottom = hinten ? 28 : null;
-      let start = null; let lastX = x0; let ang = 0; let landed = false; let lastPuff = 0;
+      let start = null; let lastX = x0; let ang = 0; let landed = false; let lastPuff = 0; let rotS = 0; let yS = 0;
       car.style.visibility = 'visible';
 
       const frame = (now) => {
@@ -160,7 +160,7 @@
           if (!landed) {
             landed = true;
             car.classList.add('land');
-            setTimeout(() => car.classList.remove('land'), 170);
+            setTimeout(() => car.classList.remove('land'), 560);
             for (let k = 0; k < 6; k++) puff(lane, x + cw * (0.15 + Math.random() * 0.7), (Math.random() - 0.5) * 70, puffBottom);
           }
           rot = 6 * Math.max(0, 1 - (cx - land) / 60);
@@ -168,7 +168,10 @@
         const dx = x - lastX; lastX = x;
         ang += (dx / radPx) * 57.2958;
         wheels.forEach((w) => { w.style.transform = `rotate(${ang.toFixed(1)}deg)`; });
-        car.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot.toFixed(2)}deg)`;
+        // Neigung und Höhe leicht gefedert, damit Absprung und Landung fließen
+        rotS += (rot - rotS) * 0.28;
+        yS += (y - yS) * (amBoden ? 0.55 : 0.9);
+        car.style.transform = `translate3d(${x.toFixed(2)}px, ${yS.toFixed(2)}px, 0) rotate(${rotS.toFixed(2)}deg)`;
         car.classList.toggle('fast', dx > 5);
         if (amBoden && dx > 1 && now - lastPuff > 55) {
           lastPuff = now;
@@ -411,45 +414,85 @@
       el.classList.add('glide');
     });
     const io = new IntersectionObserver((entries) => entries.forEach((en) => {
-      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      if (!en.isIntersecting) return;
+      const el = en.target;
+      el.classList.add('in');
+      io.unobserve(el);
+      // nach dem Reingleiten übernimmt das gefederte Kippen
+      setTimeout(() => el.classList.add('fertig'), 1500 + (parseInt(el.style.getPropertyValue('--d'), 10) || 0));
     }), { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
     els.forEach((el) => io.observe(el));
 
-    // 2) Parallax im Kopfbereich + schlankere Kopfzeile
+    const lerp = (a, b, f) => a + (b - a) * f;
+    const feinMaus = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    // 2) Weiches Scrollen mit Nachlauf (nur Mausrad am PC; Touch, Tastatur und Scrollbalken bleiben normal)
+    if (feinMaus) {
+      let ziel = window.scrollY; let aktuell = window.scrollY; let laeuft = false;
+      const maxY = () => document.documentElement.scrollHeight - window.innerHeight;
+      const schritt = () => {
+        aktuell = lerp(aktuell, ziel, 0.11);
+        if (Math.abs(ziel - aktuell) < 0.5) { aktuell = ziel; laeuft = false; }
+        window.scrollTo({ top: aktuell, behavior: 'instant' });
+        if (laeuft) requestAnimationFrame(schritt);
+      };
+      window.addEventListener('wheel', (e) => {
+        if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        if (document.querySelector('dialog[open]') || e.target.closest('iframe, .map, input, textarea')) return;
+        e.preventDefault();
+        if (!laeuft) { aktuell = window.scrollY; ziel = aktuell; }
+        const faktor = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1;
+        ziel = Math.max(0, Math.min(maxY(), ziel + e.deltaY * faktor));
+        if (!laeuft) { laeuft = true; requestAnimationFrame(schritt); }
+      }, { passive: false });
+      // Sprungmarken, Tastatur, Scrollbalken: Ziel nachziehen, damit nichts zurückspringt
+      window.addEventListener('scroll', () => { if (!laeuft) { ziel = window.scrollY; aktuell = ziel; } }, { passive: true });
+    }
+
+    // 3) Parallax im Kopfbereich (gefedert) + schlankere Kopfzeile
     const bg = $('.hero__bg');
     const intro = $('.hero__intro');
     const header = $('.site-header');
-    let ticking = false;
-    const scrollFx = () => {
-      ticking = false;
+    let py = window.scrollY;
+    const parallax = () => {
       const y = window.scrollY;
-      if (y < window.innerHeight * 1.2) {
-        bg.style.translate = `0 ${(y * 0.35).toFixed(1)}px`;
-        intro.style.translate = `0 ${(y * 0.12).toFixed(1)}px`;
-        intro.style.opacity = String(Math.max(0.25, 1 - y / 900));
+      py = lerp(py, y, 0.14);
+      if (py < window.innerHeight * 1.3) {
+        bg.style.translate = `0 ${(py * 0.35).toFixed(2)}px`;   // translate statt transform: Ken-Burns-Zoom läuft weiter
+        intro.style.transform = `translate3d(0, ${(py * 0.12).toFixed(2)}px, 0)`;
+        intro.style.opacity = String(Math.max(0.25, 1 - py / 900));
       }
       header.classList.toggle('kompakt', y > 60);
+      requestAnimationFrame(parallax);
     };
-    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(scrollFx); } }, { passive: true });
-    scrollFx();
+    requestAnimationFrame(parallax);
 
-    // 3) 3D-Kippen + grüner Lichtschein, der der Maus folgt (nur mit Maus)
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    // 4) 3D-Kippen + grüner Lichtschein, gefedert (nur mit Maus)
+    if (!feinMaus) return;
     $$('.car, .zahlen > div, .preise li, .panel, .board, .gallery__item').forEach((el) => {
       el.classList.add('tilt');
       const stark = el.matches('.board, .panel') ? 3 : 7;
+      const s = { rx: 0, ry: 0, mx: 50, my: 50, zrx: 0, zry: 0, zmx: 50, zmy: 50, an: false };
+      const tick = () => {
+        s.rx = lerp(s.rx, s.zrx, 0.12); s.ry = lerp(s.ry, s.zry, 0.12);
+        s.mx = lerp(s.mx, s.zmx, 0.2); s.my = lerp(s.my, s.zmy, 0.2);
+        el.style.setProperty('--rx', `${s.rx.toFixed(3)}deg`);
+        el.style.setProperty('--ry', `${s.ry.toFixed(3)}deg`);
+        el.style.setProperty('--mx', `${s.mx.toFixed(2)}%`);
+        el.style.setProperty('--my', `${s.my.toFixed(2)}%`);
+        const ruhig = Math.abs(s.rx - s.zrx) < 0.01 && Math.abs(s.ry - s.zry) < 0.01;
+        if (s.an || !ruhig) requestAnimationFrame(tick); else s.laeuft = false;
+      };
+      const start = () => { if (!s.laeuft) { s.laeuft = true; requestAnimationFrame(tick); } };
       el.addEventListener('pointermove', (e) => {
         const r = el.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width; const py = (e.clientY - r.top) / r.height;
-        el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
-        el.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
-        el.style.setProperty('--rx', `${((0.5 - py) * stark).toFixed(2)}deg`);
-        el.style.setProperty('--ry', `${((px - 0.5) * stark).toFixed(2)}deg`);
-        el.classList.add('tilt--aktiv');
+        const px = (e.clientX - r.left) / r.width; const pyy = (e.clientY - r.top) / r.height;
+        s.zmx = px * 100; s.zmy = pyy * 100;
+        s.zrx = (0.5 - pyy) * stark; s.zry = (px - 0.5) * stark;
+        s.an = true; el.classList.add('tilt--aktiv'); start();
       });
       el.addEventListener('pointerleave', () => {
-        el.classList.remove('tilt--aktiv');
-        el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg');
+        s.an = false; s.zrx = 0; s.zry = 0; el.classList.remove('tilt--aktiv'); start();
       });
     });
   }
