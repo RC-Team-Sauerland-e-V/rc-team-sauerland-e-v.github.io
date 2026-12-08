@@ -172,10 +172,15 @@
     });
   }
 
+  // Echtes Foto (freigestellt) wenn vorhanden, sonst gezeichneter Buggy
+  const autoHTML = (kind, label) => (FZ[kind] && FZ[kind].fahrbild
+    ? `<img class="hero-foto" src="${esc(FZ[kind].fahrbild)}" alt="${esc(label || '')}" draggable="false">`
+    : buggySVG(kind, label));
+
   function neuesAuto(kind, hinten) {
     const el = document.createElement('div');
     el.className = `hero-car${hinten ? ' hero-car--hinten' : ''}`;
-    el.innerHTML = buggySVG(kind);
+    el.innerHTML = autoHTML(kind);
     lane.appendChild(el);
     return el;
   }
@@ -191,7 +196,14 @@
 
   let laneSichtbar = true;
   async function heroIntro() {
-    mainCar.innerHTML = buggySVG('club', 'Buggy in Vereinsfarben');
+    // Vorne parkt bei jedem Besuch eine andere Marke, die anderen fahren im Konvoi
+    const marken = Object.keys(FZ);
+    const hauptMarke = marken.length ? marken[Math.floor(Math.random() * marken.length)] : 'club';
+    const konvoi = marken.filter((k) => k !== hauptMarke);
+    mainCar.innerHTML = autoHTML(hauptMarke, FZ[hauptMarke] ? `${FZ[hauptMarke].name} ${FZ[hauptMarke].modell}` : 'Buggy');
+    if (FZ[hauptMarke] && FZ[hauptMarke].fahrbild) mainCar.classList.add('hero-car--foto');
+    // Bilder vorladen, damit beim Start nichts ruckelt
+    await Promise.all(marken.filter((k) => FZ[k].fahrbild).map((k) => new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = FZ[k].fahrbild; })));
     if (reduceMotion) { mainCar.classList.add('parked'); board.classList.add('go'); return; }
 
     // erst starten, wenn die Strecke im Bild ist (auf dem Handy liegt sie weiter unten)
@@ -205,7 +217,7 @@
 
     await startampel();
     // Konvoi: alle Marken springen nacheinander über die Schanze …
-    Object.keys(FZ).forEach((k, i) => {
+    konvoi.forEach((k, i) => {
       setTimeout(() => { const c = neuesAuto(k, true); fahrt(c, { dauer: 1900 + i * 90, hinten: true }).then(() => c.remove()); }, i * 320);
     });
     // … und das Vereinsauto parkt vorne
@@ -216,7 +228,7 @@
 
   // Ab und zu rauscht ein Buggy auf der hinteren Spur vorbei
   function vorbeifahrten() {
-    const marken = Object.keys(FZ).concat('club');
+    const marken = Object.keys(FZ);
     const naechste = () => setTimeout(async () => {
       if (laneSichtbar && document.visibilityState === 'visible') {
         const kind = marken[Math.floor(Math.random() * marken.length)];
