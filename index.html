@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RC Team Sauerland e.V. – 1:8 Offroad-Racing am Sauerlandring</title>
+<meta name="description" content="RC Team Sauerland e.V.: 1:8 Elektro-Buggys auf dem Sauerlandring in Olpe am Biggesee. Strecke, Training, Termine und Mitmachen.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>
+  // Animationen: eigene Wahl des Besuchers (Footer-Schalter) geht vor Systemeinstellung
+  (function () {
+    var d = document.documentElement, o = null;
+    d.classList.add('js');
+    try { o = localStorage.getItem('rcts-motion'); } catch (e) {}
+    var aus = o ? o === 'off' : window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (aus) d.classList.add('reduce-motion');
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="#top" aria-label="RC Team Sauerland e.V. – zum Seitenanfang">
+      <img src="assets/logo.png" alt="" width="474" height="300">
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menü</button>
+    <nav id="nav" class="nav" aria-label="Hauptmenü">
+      <a href="#buggys">Unsere Buggys</a>
+      <a href="#training">Strecke</a>
+      <a href="#galerie">Galerie</a>
+      <a class="btn btn--small" href="#mitmachen">Probetraining</a>
+    </nav>
+  </div>
+  <div class="progress" aria-hidden="true"><div class="progress__car" id="progress-car"></div></div>
+</header>
+
+<main id="inhalt">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="top">
+    <div class="hero__bg" aria-hidden="true"></div>
+    <div class="wrap hero__grid">
+      <div class="hero__intro">
+        <img class="hero__logo" src="assets/logo.png" alt="Logo RC Team Sauerland e.V.: Totenkopf-Buggy mit grünen Flammen" width="474" height="300">
+        <h1 class="display">1:8 Offroad-Racing im Sauerland</h1>
+        <p class="lead">Wir fahren 1:8 Elektro-Buggys auf dem Sauerlandring in Olpe, direkt am Biggesee: rund 300 Meter Kunstrasen, Sprünge, Steilkurven und Zeitnahme mit RC Timing.</p>
+        <div class="actions">
+          <a class="btn" href="#training">Strecke ansehen</a>
+          <a class="btn btn--ghost" href="#mitmachen">Probetraining anfragen</a>
+        </div>
+      </div>
+
+      <aside class="board" aria-labelledby="board-label">
+        <div class="board__lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="board__label" id="board-label">Nächstes Training</p>
+        <p class="board__count" id="board-count" aria-live="off">
+          <span id="cd-tage">–</span><small id="cd-tage-label">Tage</small>
+          <span id="cd-uhr">--:--:--</span>
+        </p>
+        <p class="board__driver">Samstag, ab 10:00 Uhr</p>
+        <p class="board__meta" id="board-datum">&nbsp;</p>
+        <div class="board__recent">
+          <h2 class="board__recent-title">Wo?</h2>
+          <ul id="board-danach">
+            <li><span><b>Sauerlandring, Olpe</b></span><a class="t" href="#anfahrt">Route</a></li>
+            <li><span><b>Gastfahrer?</b></span><a class="t" href="#mitmachen">Kurz melden</a></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <div class="lane" id="hero-lane" aria-hidden="true">
+      <div class="lane__ramp"></div>
+      <div class="lane__finish"></div>
+      <div class="hero-car hero-car--main" id="hero-car" title="Klick mich!"></div>
+    </div>
+  </section>
+
+  <div class="spur" aria-hidden="true"></div>
+
+  <!-- ============ BUGGYS ============ -->
+  <section class="section" id="buggys" aria-labelledby="cars-title">
+    <div class="wrap">
+      <header class="section-head">
+        <h2 class="display streak" id="cars-title">Unsere Buggys</h2>
+        <p>Bei uns fahren vier Marken, alle als 1:8 Elektro-Buggy. Fahr mit der Maus über ein Auto – dann gibt es Gas.</p>
+      </header>
+      <!-- Karten kommen aus data/fahrzeuge.js -->
+      <div class="cars" id="cars"></div>
+    </div>
+  </section>
+
+  <div class="spur" aria-hidden="true"></div>
+
+  <!-- ============ STRECKE ============ -->
+  <section class="section" id="training" aria-labelledby="training-title">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <h2 class="display streak" id="training-title">Der Sauerlandring</h2>
+          <p class="section-text">Eine permanente Kunstrasenstrecke auf einem eingezäunten Gelände direkt am Biggesee. Gefahren wird 1:8 Elektro, Verbrenner sind ebenfalls erlaubt.</p>
+          <p class="section-text">Die Zeitnahme läuft auch im normalen Training – so siehst du nach jedem Akku, ob du schneller geworden bist.</p>
+          <dl class="times">
+            <div><dt>Samstag</dt><dd>in der Regel ab 10:00 Uhr</dd></div>
+          </dl>
+        </div>
+        <figure class="luftbild">
+          <img src="assets/galerie/strecke-von-oben.jpg" alt="Der Sauerlandring von oben: Kunstrasenstrecke mit Kurven und Fahrerstand" loading="lazy" width="1600" height="900">
+          <figcaption>Der Sauerlandring von oben</figcaption>
+        </figure>
+      </div>
+
+      <div class="zahlen">
+        <div><b data-count="300">300</b><span>Meter Strecke</span></div>
+        <div><b data-count="4000">4.000</b><span>m² Gelände</span></div>
+        <div><b>1:8</b><span>Elektro-Buggys</span></div>
+        <div><b data-count="4">4</b><span>Marken im Verein</span></div>
+      </div>
+    </div>
+
+    <!-- Anfahrt: Ziel für Karte und Route steht nur hier in data-ziel (Koordinaten der Strecke laut OpenStreetMap) -->
+    <div class="wrap anfahrt" id="anfahrt" data-ziel="51.0462066,7.8324741">
+      <div class="anfahrt__info">
+        <h3 class="anfahrt__title">Anfahrt</h3>
+        <p class="anfahrt__address">Sauerlandring (RC-Rennbahn Kirchesohl)<br>an der L 512, 57462 Olpe-Rhode<br>direkt am Biggesee</p>
+        <form class="route-form" id="route-form">
+          <label for="route-start">Von wo kommst du?</label>
+          <div class="route-form__row">
+            <input id="route-start" name="start" type="text" autocomplete="address-level2" placeholder="z. B. Arnsberg oder deine Adresse">
+            <button class="btn btn--small" type="submit">Route anzeigen</button>
+          </div>
+        </form>
+        <a class="btn btn--ghost btn--small" id="route-link" href="#" target="_blank" rel="noopener">Mit meinem Standort in Google Maps öffnen</a>
+      </div>
+      <div class="map" id="map">
+        <div class="map__consent" id="map-consent">
+          <p>Die Karte kommt von Google Maps. Wenn du sie lädst, werden Daten an Google übertragen.</p>
+          <button class="btn btn--small" type="button" id="map-load">Karte laden</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="spur" aria-hidden="true"></div>
+
+  <!-- ============ GALERIE ============ -->
+  <section class="section" id="galerie" aria-labelledby="galerie-title">
+    <div class="wrap">
+      <header class="section-head">
+        <h2 class="display streak" id="galerie-title">Galerie</h2>
+        <p>Bilder von der Strecke, von unseren Rennen und Siegerehrungen. Klick auf ein Bild, um es groß zu sehen.</p>
+      </header>
+      <ul class="gallery" id="gallery"></ul>
+    </div>
+  </section>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Bildansicht">
+    <button class="lightbox__close" type="button" aria-label="Schließen">×</button>
+    <button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Vorheriges Bild">‹</button>
+    <figure>
+      <img alt="">
+      <figcaption></figcaption>
+    </figure>
+    <button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Nächstes Bild">›</button>
+  </dialog>
+
+  <div class="spur" aria-hidden="true"></div>
+
+  <!-- ============ MITMACHEN ============ -->
+  <section class="section mitmachen" id="mitmachen" aria-labelledby="join-title">
+    <div class="wrap split">
+      <div>
+        <h2 class="display streak" id="join-title">Mitmachen</h2>
+        <p class="section-text">Du fährst schon 1:8 oder willst damit anfangen? Komm zu einem Training vorbei. Wir zeigen dir die Strecke und die Zeitnahme, und du kannst direkt ein paar Runden drehen.</p>
+        <p class="section-text">Egal ob XRAY, SWORKz, Kyosho, ARRMA oder ein anderer 1:8 Buggy – bring mit, was du hast. Gastfahrer melden sich bitte vorher kurz bei uns.</p>
+      </div>
+      <div class="panel panel--cta">
+        <h3>Probetraining anfragen</h3>
+        <p>Schreib uns kurz, wer du bist und welches Auto du fährst. Wir melden uns mit einem Termin.</p>
+        <a class="btn" href="mailto:rct-sauerland@web.de?subject=Probetraining">E-Mail schreiben</a>
+        <p class="small">rct-sauerland@web.de – oder über unsere <a href="https://www.facebook.com/RC-Team-Sauerland-eV-1205794386167555" target="_blank" rel="noopener">Facebook-Seite</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <img src="assets/logo.png" alt="RC Team Sauerland e.V." width="474" height="300">
+    <nav aria-label="Rechtliches">
+      <a href="impressum.html">Impressum</a>
+      <a href="datenschutz.html">Datenschutz</a>
+      <button class="motion-toggle" type="button" id="motion-toggle">Animationen ausschalten</button>
+    </nav>
+    <p>© <span id="jahr">2026</span> RC Team Sauerland e.V.</p>
+  </div>
+</footer>
+
+<script src="data/fahrzeuge.js"></script>
+<script src="data/galerie.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
