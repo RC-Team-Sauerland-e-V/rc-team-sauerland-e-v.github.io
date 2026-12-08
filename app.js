@@ -197,13 +197,8 @@
   let laneSichtbar = true;
   async function heroIntro() {
     // Vorne parkt bei jedem Besuch eine andere Marke, die anderen fahren im Konvoi
-    const marken = Object.keys(FZ);
-    const hauptMarke = marken.length ? marken[Math.floor(Math.random() * marken.length)] : 'club';
-    const konvoi = marken.filter((k) => k !== hauptMarke);
-    mainCar.innerHTML = autoHTML(hauptMarke, FZ[hauptMarke] ? `${FZ[hauptMarke].name} ${FZ[hauptMarke].modell}` : 'Buggy');
-    if (FZ[hauptMarke] && FZ[hauptMarke].fahrbild) mainCar.classList.add('hero-car--foto');
-    // Bilder vorladen, damit beim Start nichts ruckelt
-    await Promise.all(marken.filter((k) => FZ[k].fahrbild).map((k) => new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = FZ[k].fahrbild; })));
+    const konvoi = Object.keys(FZ);
+    mainCar.innerHTML = buggySVG('club', 'Buggy in Vereinsfarben');
     if (reduceMotion) { mainCar.classList.add('parked'); board.classList.add('go'); return; }
 
     // erst starten, wenn die Strecke im Bild ist (auf dem Handy liegt sie weiter unten)
@@ -228,7 +223,7 @@
 
   // Ab und zu rauscht ein Buggy auf der hinteren Spur vorbei
   function vorbeifahrten() {
-    const marken = Object.keys(FZ);
+    const marken = Object.keys(FZ).concat('club');
     const naechste = () => setTimeout(async () => {
       if (laneSichtbar && document.visibilityState === 'visible') {
         const kind = marken[Math.floor(Math.random() * marken.length)];
