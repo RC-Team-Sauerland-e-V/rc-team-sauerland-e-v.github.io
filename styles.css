@@ -321,6 +321,84 @@ h2.display { font-size: clamp(2.1rem, 4.4vw, 3.6rem); }
 .preise span { color: #d4d1c8; font-size: .95rem; }
 @media (max-width: 640px) { .preise ul { grid-template-columns: 1fr; } }
 
+/* =========================================================
+   Weiche Effekte
+   ========================================================= */
+:root { --smooth: cubic-bezier(.22, 1, .36, 1); }
+
+/* Weich reingleiten */
+.glide {
+  opacity: 0;
+  transform: translateY(26px);
+  filter: blur(6px);
+  transition: opacity .9s var(--smooth), transform .9s var(--smooth), filter .9s var(--smooth);
+  transition-delay: var(--d, 0ms);
+}
+.glide.in { opacity: 1; transform: none; filter: none; }
+
+/* Parallax-Elemente: Bewegung per JS, hier nur weich machen */
+.hero__intro { will-change: translate, opacity; }
+.hero__bg { will-change: translate, transform; }
+
+/* Kopfzeile wird beim Scrollen schlanker */
+.header-row { transition: height .45s var(--smooth); }
+.brand img { transition: height .45s var(--smooth); }
+.site-header { transition: background-color .45s var(--smooth), box-shadow .45s var(--smooth); }
+.site-header.kompakt { background: rgba(0, 0, 0, .96); box-shadow: 0 10px 30px -12px rgba(128, 208, 64, .25); }
+.site-header.kompakt .header-row { height: 50px; }
+.site-header.kompakt .brand img { height: 38px; }
+
+/* 3D-Kippen + Lichtschein */
+.tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .6s var(--smooth), box-shadow .6s var(--smooth), border-color .6s var(--smooth);
+  transform-style: preserve-3d;
+}
+.tilt--aktiv { transition: transform .12s linear, box-shadow .6s var(--smooth), border-color .6s var(--smooth); box-shadow: 0 30px 60px -30px rgba(128, 208, 64, .35); border-color: rgba(128, 208, 64, .35); }
+.tilt::after {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(128, 208, 64, .16), transparent 65%);
+  opacity: 0;
+  transition: opacity .5s var(--smooth);
+}
+.tilt--aktiv::after { opacity: 1; }
+.zahlen > div, .preise li, .panel { position: relative; }
+.glide.tilt.in { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+
+/* Buttons: Glanz läuft drüber */
+.btn { overflow: hidden; }
+.btn::after {
+  content: "";
+  position: absolute; top: 0; bottom: 0; left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent);
+  transform: skewX(-20deg);
+  transition: left .7s var(--smooth);
+  pointer-events: none;
+}
+.btn:hover::after { left: 130%; }
+.btn::before { transition: background-color .35s var(--smooth), transform .35s var(--smooth); }
+
+/* Galerie-Bilder: weicher Zoom */
+.gallery__item img { transition: transform 1.2s var(--smooth), filter 1.2s var(--smooth); }
+.gallery__item:hover img { transform: scale(1.07); filter: saturate(1.15); }
+
+/* Logo atmet leicht */
+.hero__logo { animation: logoSchweben 6s ease-in-out infinite; }
+@keyframes logoSchweben { 50% { transform: translateY(-6px); } }
+
+/* Navigation: grüner Unterstrich gleitet rein */
+.nav a:not(.btn) { position: relative; }
+.nav a:not(.btn)::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px;
+  background: var(--flame); transform: scaleX(0); transform-origin: left;
+  transition: transform .45s var(--smooth);
+}
+.nav a:not(.btn):hover::after { transform: scaleX(1); }
+
 /* Impressum / Datenschutz */
 .legal .wrap { max-width: 760px; }
 .legal h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); margin-bottom: 1.2rem; }
