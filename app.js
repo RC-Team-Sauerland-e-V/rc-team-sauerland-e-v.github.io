@@ -373,6 +373,67 @@
     ziele.forEach((el) => io.observe(el));
   }
 
+  /* =========================================================
+     Weiche Effekte: Einblenden, Parallax, 3D-Kippen, Lichtschein
+     ========================================================= */
+  function initSmooth() {
+    if (reduceMotion) return;
+
+    // 1) Weich reingleiten (mit leichtem Versatz nacheinander)
+    const gruppen = [
+      '.hero__intro > *', '.board', '.section-head > p', '.section-text', '.times', '.panel',
+      '.zahlen > div', '.preise li', '.anfahrt__info', '.map', '.chips li',
+    ];
+    const els = $$(gruppen.join(','));
+    els.forEach((el) => {
+      const geschwister = Array.from(el.parentElement.children).filter((c) => els.includes(c));
+      el.style.setProperty('--d', `${Math.min(geschwister.indexOf(el), 6) * 90}ms`);
+      el.classList.add('glide');
+    });
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+    }), { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    els.forEach((el) => io.observe(el));
+
+    // 2) Parallax im Kopfbereich + schlankere Kopfzeile
+    const bg = $('.hero__bg');
+    const intro = $('.hero__intro');
+    const header = $('.site-header');
+    let ticking = false;
+    const scrollFx = () => {
+      ticking = false;
+      const y = window.scrollY;
+      if (y < window.innerHeight * 1.2) {
+        bg.style.translate = `0 ${(y * 0.35).toFixed(1)}px`;
+        intro.style.translate = `0 ${(y * 0.12).toFixed(1)}px`;
+        intro.style.opacity = String(Math.max(0.25, 1 - y / 900));
+      }
+      header.classList.toggle('kompakt', y > 60);
+    };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(scrollFx); } }, { passive: true });
+    scrollFx();
+
+    // 3) 3D-Kippen + grüner Lichtschein, der der Maus folgt (nur mit Maus)
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    $$('.car, .zahlen > div, .preise li, .panel, .board, .gallery__item').forEach((el) => {
+      el.classList.add('tilt');
+      const stark = el.matches('.board, .panel') ? 3 : 7;
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width; const py = (e.clientY - r.top) / r.height;
+        el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+        el.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+        el.style.setProperty('--rx', `${((0.5 - py) * stark).toFixed(2)}deg`);
+        el.style.setProperty('--ry', `${((px - 0.5) * stark).toFixed(2)}deg`);
+        el.classList.add('tilt--aktiv');
+      });
+      el.addEventListener('pointerleave', () => {
+        el.classList.remove('tilt--aktiv');
+        el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg');
+      });
+    });
+  }
+
   /* ---------- Galerie mit Großansicht ---------- */
   function initGalerie() {
     const list = $('#gallery');
@@ -483,6 +544,7 @@
   initAnfahrt();
   initProgress();
   initReveal();
+  initSmooth();
   initWheelie();
   heroIntro();
 })();
