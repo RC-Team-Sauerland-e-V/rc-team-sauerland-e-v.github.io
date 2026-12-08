@@ -311,6 +311,16 @@ h2.display { font-size: clamp(2.1rem, 4.4vw, 3.6rem); }
 
 @media (max-width: 760px) { .zahlen { grid-template-columns: repeat(2, 1fr); } }
 
+/* Echte Autos (freigestellte Fotos) im Intro */
+.hero-foto { display: block; width: 100%; height: auto; user-select: none; filter: drop-shadow(0 12px 10px rgba(0, 0, 0, .65)); }
+.hero-car--main.hero-car--foto { width: clamp(200px, 23vw, 320px); filter: none; }
+.hero-car--hinten .hero-foto { filter: drop-shadow(0 8px 6px rgba(0, 0, 0, .6)) brightness(.85); }
+.hero-car--hinten:has(.hero-foto) { width: clamp(90px, 10.5vw, 150px); }
+.hero-car.fast .hero-foto { animation: rumpeln .11s linear infinite; }
+@keyframes rumpeln { 50% { transform: translateY(-2px) rotate(-.4deg); } }
+.hero-car--main.parked .hero-foto { animation: leerlauf 1.6s ease-in-out infinite; }
+@keyframes leerlauf { 50% { transform: translateY(-1.5px); } }
+
 /* Gastfahrer-Preise */
 .preise { margin-top: 1.8rem; }
 .preise h3 { margin: 0 0 .7rem; font-size: 1.15rem; font-weight: 750; }
